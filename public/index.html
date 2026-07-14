@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Mono:wght@300;400;500&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/css/styles.css?v=live-monitor-3">
+  <link rel="stylesheet" href="/css/styles.css?v=android-timing-1">
 </head>
 <body>
   <main class="app-shell">
@@ -71,6 +71,10 @@
           <p class="result-number" id="bpm-number">--</p>
           <p class="result-label">pulsaciones por minuto</p>
           <span class="result-status" id="result-status">Calculando...</span>
+          <div class="measurement-metrics" id="measurement-metrics">
+            <span>Estabilizacion: <strong id="warmup-time">--</strong></span>
+            <span>5 picos: <strong id="stable-time">--</strong></span>
+          </div>
           <canvas id="pulse-chart" width="400" height="120"></canvas>
         </div>
 
@@ -85,6 +89,6 @@
     <footer>AVResolutions &copy; 2026 - Medicion no invasiva</footer>
   </main>
 
-  <script src="/js/app.js?v=live-monitor-3" defer></script>
+  <script src="/js/app.js?v=android-timing-1" defer></script>
 </body>
 </html>

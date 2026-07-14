@@ -338,6 +338,35 @@ footer {
   text-transform: uppercase;
 }
 
+.measurement-metrics {
+  display: none;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-top: 14px;
+}
+
+.measurement-metrics span {
+  border: 1px solid rgba(45, 27, 14, 0.1);
+  border-radius: 8px;
+  padding: 9px 8px;
+  background: rgba(45, 27, 14, 0.03);
+  color: rgba(92, 61, 46, 0.76);
+  font-size: 0.62rem;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.measurement-metrics strong {
+  display: block;
+  margin-top: 3px;
+  color: var(--red);
+  font-family: "DM Serif Display", serif;
+  font-size: 1.1rem;
+  font-weight: 400;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
 #live-chart,
 #pulse-chart {
   width: 100%;

@@ -17,7 +17,10 @@ const state = {
   isCapturing: false,
   isAnalyzing: false,
   lastBpm: null,
-  lastDebugSignal: null
+  lastDebugSignal: null,
+  measurementStartMs: null,
+  warmupCompletedMs: null,
+  stablePeakFoundMs: null
 };
 
 const elements = {
@@ -38,6 +41,9 @@ const elements = {
   result: document.getElementById('result'),
   bpmNumber: document.getElementById('bpm-number'),
   resultStatus: document.getElementById('result-status'),
+  metrics: document.getElementById('measurement-metrics'),
+  warmupTime: document.getElementById('warmup-time'),
+  stableTime: document.getElementById('stable-time'),
   chart: document.getElementById('pulse-chart'),
   error: document.getElementById('error-message')
 };
@@ -58,18 +64,12 @@ async function startMeasurement() {
   }
 
   try {
-    state.stream = await navigator.mediaDevices.getUserMedia({
-      video: {
-        facingMode: 'environment',
-        width: { ideal: 640 },
-        height: { ideal: 480 }
-      }
-    });
-
+    state.stream = await openBestCameraStream();
     elements.video.srcObject = state.stream;
     elements.video.style.display = 'block';
     elements.placeholder.style.display = 'none';
     elements.preview.classList.add('active');
+    await waitForVideoReady();
 
     const flashEnabled = await enableTorch();
     if (!flashEnabled) {
@@ -108,13 +108,74 @@ function cameraAccessMessage(error = null) {
   return 'No se pudo acceder a la camara. Revisa el permiso del navegador.';
 }
 
+async function openBestCameraStream() {
+  const attempts = [
+    {
+      video: {
+        facingMode: { exact: 'environment' },
+        width: { ideal: 640 },
+        height: { ideal: 480 },
+        frameRate: { ideal: FPS, max: FPS }
+      },
+      audio: false
+    },
+    {
+      video: {
+        facingMode: 'environment',
+        width: { ideal: 640 },
+        height: { ideal: 480 },
+        frameRate: { ideal: FPS, max: FPS }
+      },
+      audio: false
+    },
+    {
+      video: {
+        width: { ideal: 640 },
+        height: { ideal: 480 },
+        frameRate: { ideal: FPS, max: FPS }
+      },
+      audio: false
+    }
+  ];
+
+  let lastError = null;
+  for (const constraints of attempts) {
+    try {
+      return await navigator.mediaDevices.getUserMedia(constraints);
+    } catch (error) {
+      lastError = error;
+    }
+  }
+  throw lastError;
+}
+
+function waitForVideoReady() {
+  if (elements.video.readyState >= HTMLMediaElement.HAVE_CURRENT_DATA) {
+    return Promise.resolve();
+  }
+
+  return new Promise((resolve) => {
+    const done = () => resolve();
+    elements.video.addEventListener('loadedmetadata', done, { once: true });
+    window.setTimeout(done, 900);
+  });
+}
+
 async function enableTorch() {
+  const track = state.stream?.getVideoTracks()[0];
+  if (!track) return false;
+
   try {
-    const track = state.stream.getVideoTracks()[0];
-    const capabilities = track.getCapabilities();
-    if (capabilities.torch) {
-      await track.applyConstraints({ advanced: [{ torch: true }] });
-      return true;
+    const capabilities = track.getCapabilities ? track.getCapabilities() : {};
+    if (!capabilities.torch) return false;
+
+    for (let attempt = 0; attempt < 3; attempt += 1) {
+      try {
+        await track.applyConstraints({ advanced: [{ torch: true }] });
+        return true;
+      } catch {
+        await wait(250);
+      }
     }
   } catch {
     return false;
@@ -123,12 +184,24 @@ async function enableTorch() {
   return false;
 }
 
+function wait(ms) {
+  return new Promise((resolve) => window.setTimeout(resolve, ms));
+}
+
 function showFlashInstructions() {
   elements.instructions.style.display = 'none';
-  showError('Si tu navegador no activa el flash automaticamente, enciende la linterna manualmente y vuelve aqui.');
-  setButton('Ya active el flash', false);
+  showError(androidFlashMessage());
+  setButton('Continuar medicion', false);
   elements.button.removeEventListener('click', startMeasurement);
   elements.button.addEventListener('click', confirmManualFlash, { once: true });
+}
+
+function androidFlashMessage() {
+  if (/android/i.test(navigator.userAgent)) {
+    return 'No se pudo activar el flash automaticamente. En Android funciona mejor con Chrome actualizado y HTTPS. Si tu telefono no permite torch desde navegador, usa una linterna externa o luz directa y continua la medicion.';
+  }
+
+  return 'No se pudo activar el flash automaticamente. Usa una fuente de luz externa o activa la linterna si tu dispositivo lo permite, y continua la medicion.';
 }
 
 function confirmManualFlash() {
@@ -152,10 +225,14 @@ function beginCapture() {
   state.totalSamples = 0;
   state.lastBpm = null;
   state.lastDebugSignal = null;
+  state.measurementStartMs = performance.now();
+  state.warmupCompletedMs = null;
+  state.stablePeakFoundMs = null;
   state.isCapturing = true;
   state.isAnalyzing = false;
   elements.bpmNumber.textContent = '--';
   elements.resultStatus.textContent = 'Estabilizando senal...';
+  resetTimingMetrics();
   updatePeakProgress(0, `Ignorando primeros ${WARMUP_SECONDS} s...`);
 
   window.setTimeout(() => {
@@ -185,6 +262,11 @@ function captureFrames() {
       const remainingWarmup = Math.ceil(((WARMUP_SECONDS * FPS) - state.totalSamples) / FPS);
       updatePeakProgress(0, `Estabilizando senal... ${remainingWarmup} s`);
       return;
+    }
+
+    if (!state.warmupCompletedMs) {
+      state.warmupCompletedMs = performance.now();
+      elements.warmupTime.textContent = `${elapsedSeconds(state.measurementStartMs, state.warmupCompletedMs)} s`;
     }
 
     state.redValues.push(redSum / (pixels.length / 4));
@@ -238,6 +320,10 @@ async function analyzeCurrentSignal() {
     if (response.ok) {
       state.lastBpm = data.bpm;
       state.lastDebugSignal = data.senal_debug || state.lastDebugSignal;
+      if (!state.stablePeakFoundMs) {
+        state.stablePeakFoundMs = performance.now();
+        updateStableTiming();
+      }
       elements.bpmNumber.textContent = data.bpm;
       elements.resultStatus.textContent = classifyBpm(data.bpm);
       updatePeakProgress(REQUIRED_PEAKS, '5 latidos estables detectados');
@@ -270,7 +356,10 @@ function stopMeasurement() {
   elements.placeholder.style.display = 'flex';
 
   if (state.lastBpm) {
-    elements.resultStatus.textContent = `${classifyBpm(state.lastBpm)} - medicion detenida`;
+    const stableText = state.stablePeakFoundMs
+      ? `5 picos en ${elapsedSeconds(state.warmupCompletedMs, state.stablePeakFoundMs)} s`
+      : 'medicion detenida';
+    elements.resultStatus.textContent = `${classifyBpm(state.lastBpm)} - ${stableText}`;
     drawSignalOnCanvas(elements.chart, state.lastDebugSignal || state.redValues.slice(-LIVE_CHART_SECONDS * FPS), {
       stroke: '#e63946',
       fill: 'rgba(230,57,70,0.08)',
@@ -380,6 +469,9 @@ function resetMeasurement() {
   state.lastBpm = null;
   state.lastDebugSignal = null;
   state.totalSamples = 0;
+  state.measurementStartMs = null;
+  state.warmupCompletedMs = null;
+  state.stablePeakFoundMs = null;
   window.clearInterval(state.captureInterval);
   window.clearTimeout(state.analysisTimeout);
   window.cancelAnimationFrame(state.animationFrame);
@@ -402,6 +494,7 @@ function resetMeasurement() {
   elements.placeholder.style.display = 'flex';
   elements.button.style.display = 'block';
   setButton('Iniciar medicion', false);
+  resetTimingMetrics();
 }
 
 function stopCamera() {
@@ -429,4 +522,20 @@ function setButton(text, disabled) {
 function setStopButtonVisible(isVisible) {
   elements.stopButton.hidden = !isVisible;
   elements.stopButton.style.display = isVisible ? 'block' : 'none';
+}
+
+function resetTimingMetrics() {
+  elements.metrics.style.display = 'grid';
+  elements.warmupTime.textContent = '--';
+  elements.stableTime.textContent = '--';
+}
+
+function updateStableTiming() {
+  if (!state.warmupCompletedMs || !state.stablePeakFoundMs) return;
+  elements.stableTime.textContent = `${elapsedSeconds(state.warmupCompletedMs, state.stablePeakFoundMs)} s`;
+}
+
+function elapsedSeconds(startMs, endMs) {
+  if (!startMs || !endMs) return '--';
+  return ((endMs - startMs) / 1000).toFixed(1);
 }

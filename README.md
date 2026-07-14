@@ -1,6 +1,6 @@
 # AVResolutions Heart Rate
 
-Aplicacion web para medir frecuencia cardiaca por fotopletismografia usando la camara del dispositivo. Los primeros 5 segundos se ignoran para estabilizar la senal; despues se grafica en tiempo real y la FC se actualiza continuamente cuando hay 5 picos estables. El usuario decide cuando detener la medicion.
+Aplicacion web para medir frecuencia cardiaca por fotopletismografia usando la camara del dispositivo. Los primeros 5 segundos se ignoran para estabilizar la senal; despues se grafica en tiempo real y la FC se actualiza continuamente cuando hay 5 picos estables. El usuario decide cuando detener la medicion. En Android se intenta activar el flash con varios reintentos; si el navegador no permite torch, la interfaz guia al usuario para continuar con luz externa.
 
 ## Estructura
 
