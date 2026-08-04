@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Mi perfil - AVResolutions</title>
+  <link rel="stylesheet" href="/css/styles.css">
+</head>
+<body>
+  <main class="profile-shell">
+    <a href="/" class="back-link">← Volver</a>
+    <header class="profile-header">
+      <div class="profile-meta">
+        <div class="avatar" id="profile-avatar" aria-hidden="true">👤</div>
+        <div class="meta-copy">
+          <h1 id="profile-display-name">Usuario</h1>
+          <p id="profile-display-email" class="muted">usuario@ejemplo.com</p>
+        </div>
+      </div>
+      <div class="profile-actions">
+        <a href="/" class="button secondary">Medir</a>
+        <button id="edit-profile-button" class="button primary small" type="button">Editar perfil</button>
+        <button id="logout-button-profile" class="button secondary small" type="button">Salir</button>
+      </div>
+    </header>
+
+    <section class="profile-card profile-health-overview" id="profile-overview" aria-label="Resumen de información personal">
+      <div>
+        <span class="eyebrow">Datos de salud</span>
+        <h2>Información personal</h2>
+      </div>
+      <div class="health-data-grid">
+        <div class="health-data-item">
+          <span>Edad</span>
+          <strong id="overview-age">--</strong>
+        </div>
+        <div class="health-data-item">
+          <span>Altura</span>
+          <strong id="overview-height">--</strong>
+        </div>
+        <div class="health-data-item">
+          <span>Peso</span>
+          <strong id="overview-weight">--</strong>
+        </div>
+        <div class="health-data-item">
+          <span>Actividad semanal</span>
+          <strong id="overview-activity">--</strong>
+        </div>
+      </div>
+      <p class="muted" id="overview-health-note">Agrega información personal para mejorar el análisis de tus mediciones.</p>
+    </section>
+
+    <section class="profile-card profile-editor auth-hidden" id="profile-editor-view" aria-label="Información personal de salud">
+      <div class="profile-editor-head">
+        <div>
+          <span class="eyebrow">Perfil de salud</span>
+          <h2>Información personal</h2>
+          <p class="muted">Estos datos son opcionales y ayudan a interpretar mejor tus mediciones.</p>
+        </div>
+        <button id="cancel-profile-edit" class="button secondary small" type="button">Cancelar</button>
+      </div>
+
+      <div class="profile-form-grid">
+        <label class="form-field">
+          <span>Nombre</span>
+          <input class="form-input" id="profile-name" type="text" autocomplete="name">
+          <small class="field-error" id="profile-name-error"></small>
+        </label>
+
+        <label class="form-field">
+          <span>Correo</span>
+          <input class="form-input" id="profile-email" type="email" autocomplete="email">
+          <small class="field-error" id="profile-email-error"></small>
+        </label>
+
+        <label class="form-field">
+          <span>Nueva contraseña</span>
+          <input class="form-input" id="profile-password" type="password" autocomplete="new-password" placeholder="Opcional">
+          <small class="field-error" id="profile-password-error"></small>
+        </label>
+
+        <label class="form-field">
+          <span>Edad</span>
+          <input class="form-input" id="profile-age" type="number" min="0" max="120" inputmode="numeric">
+        </label>
+
+        <label class="form-field">
+          <span>Sexo</span>
+          <select class="form-input" id="profile-sex">
+            <option value="">Prefiero no decirlo</option>
+            <option value="femenino">Femenino</option>
+            <option value="masculino">Masculino</option>
+            <option value="otro">Otro</option>
+          </select>
+        </label>
+
+        <label class="form-field">
+          <span>Altura (cm)</span>
+          <input class="form-input" id="profile-height" type="number" min="40" max="260" inputmode="decimal">
+        </label>
+
+        <label class="form-field">
+          <span>Peso (kg)</span>
+          <input class="form-input" id="profile-weight" type="number" min="1" max="400" step="0.1" inputmode="decimal">
+        </label>
+
+        <label class="form-field">
+          <span>Días de actividad por semana</span>
+          <input class="form-input" id="profile-activity-days" type="number" min="0" max="7" inputmode="numeric">
+        </label>
+
+        <label class="form-field">
+          <span>Minutos de actividad por semana</span>
+          <input class="form-input" id="profile-activity-minutes" type="number" min="0" max="3000" inputmode="numeric">
+        </label>
+
+        <label class="file-label profile-photo-field">
+          <span>Foto de perfil</span>
+          <input id="profile-photo-input" type="file" accept="image/*">
+          <img class="avatar-preview" id="profile-photo-preview" alt="">
+          <small>Sube una imagen si deseas cambiar tu icono.</small>
+        </label>
+      </div>
+
+      <div class="profile-notes-grid">
+        <label class="form-field">
+          <span>Condiciones de salud relevantes</span>
+          <textarea class="form-input textarea-input" id="profile-health-conditions" rows="3" placeholder="Ej. hipertensión, diabetes, asma..."></textarea>
+        </label>
+
+        <label class="form-field">
+          <span>Medicamentos actuales</span>
+          <textarea class="form-input textarea-input" id="profile-medications" rows="3" placeholder="Opcional"></textarea>
+        </label>
+
+        <label class="form-field">
+          <span>Notas para análisis de salud</span>
+          <textarea class="form-input textarea-input" id="profile-health-notes" rows="3" placeholder="Ej. entreno de noche, estrés reciente, sueño irregular..."></textarea>
+        </label>
+      </div>
+
+      <div class="profile-feedback">
+        <div class="auth-error" id="profile-error" style="display:none"></div>
+        <div class="success-message" id="profile-success" style="display:none"></div>
+      </div>
+      <div class="profile-editor-actions">
+        <button id="save-profile" class="button primary" type="button">Guardar información</button>
+      </div>
+    </section>
+
+    <section class="profile-summary" aria-label="Resumen de mediciones">
+      <div class="summary-item">
+        <div class="summary-value" id="summary-last-bpm">--</div>
+        <div class="summary-label">Última frecuencia</div>
+      </div>
+      <div class="summary-item">
+        <div class="summary-value" id="summary-avg-bpm">--</div>
+        <div class="summary-label">Promedio</div>
+      </div>
+      <div class="summary-item">
+        <div class="summary-value" id="summary-count">0</div>
+        <div class="summary-label">Total mediciones</div>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px;">
+        <button id="seed-sample-btn" class="button secondary small">Mostrar ejemplo</button>
+      </div>
+    </section>
+
+    <section class="profile-card patterns-summary-panel" id="patterns-summary-panel" aria-label="Patrones personales">
+      <div class="doctor-panel-head">
+        <div>
+          <span class="eyebrow">Análisis</span>
+          <h2>Tus patrones personales</h2>
+          <p class="muted">Se calculan comparando tus propias mediciones a lo largo del tiempo. Necesitas al menos 15 mediciones.</p>
+        </div>
+      </div>
+      <div class="patterns-panel" id="patterns-summary-content">
+        <div class="empty-state">Cargando patrones...</div>
+      </div>
+    </section>
+
+    <section class="profile-card connect-doctor-panel auth-hidden" id="connect-doctor-panel" aria-label="Conectar con un médico">
+      <div class="doctor-panel-head">
+        <div>
+          <span class="eyebrow">Seguimiento médico</span>
+          <h2>Conectar con tu médico</h2>
+          <p class="muted">Busca a tu médico por nombre y envíale una solicitud para que pueda ver tus mediciones y dejarte comentarios.</p>
+        </div>
+      </div>
+      <label class="form-field">
+        <span>Buscar médico por nombre</span>
+        <input class="form-input" id="doctor-search-input" type="text" placeholder="Escribe un nombre..." autocomplete="off">
+      </label>
+      <div class="auth-error" id="request-message" style="display:none"></div>
+      <div class="doctor-patient-list" id="doctor-search-results">
+        <div class="empty-state">Cargando médicos...</div>
+      </div>
+
+      <div class="doctor-panel-head connect-doctor-subhead">
+        <div>
+          <span class="eyebrow">Historial</span>
+          <h2>Solicitudes enviadas</h2>
+        </div>
+      </div>
+      <div class="doctor-patient-list" id="my-requests-list"></div>
+    </section>
+
+    <section class="profile-card doctor-patients-panel auth-hidden" id="doctor-patients-panel" aria-label="Pacientes asignados">
+      <div class="doctor-panel-head">
+        <div>
+          <span class="eyebrow">Vista médica</span>
+          <h2>Pacientes asignados</h2>
+          <p class="muted">Consulta el resumen de salud de tus pacientes, deja comentarios clínicos y contáctalos por correo.</p>
+        </div>
+      </div>
+      <div class="doctor-patient-list" id="doctor-patient-list">
+        <div class="empty-state">Cargando pacientes...</div>
+      </div>
+    </section>
+
+    <section class="feed" id="studies-feed" aria-label="Publicaciones de estudios">
+      <!-- posts rendered here -->
+    </section>
+  </main>
+  <script src="/js/profile.js" defer></script>
+</body>
+</html>

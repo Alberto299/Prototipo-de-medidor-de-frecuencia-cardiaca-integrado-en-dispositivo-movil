@@ -3,92 +3,180 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>AVResolutions - Frecuencia Cardiaca</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Mono:wght@300;400;500&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/css/styles.css?v=android-timing-1">
+  <title>AVResolutions - Medición</title>
+  <link rel="stylesheet" href="/css/styles.css">
 </head>
-<body>
-  <main class="app-shell">
-    <header class="hero">
-      <div class="heart-mark" aria-hidden="true">
-        <svg viewBox="0 0 24 24">
-          <path d="M12 21.593c-5.63-5.539-11-10.297-11-14.402C1 3.4 4.068 2 6.281 2 7.593 2 10.432 2.501 12 6.457 13.59 2.489 16.464 2.01 17.726 2.01 20.266 2.01 23 3.631 23 7.191c0 4.069-5.136 8.625-11 14.402z"/>
-        </svg>
+<body class="patient-body">
+  <main class="patient-shell">
+    <header class="doctor-topbar patient-topbar">
+      <div class="doctor-topbar-brand">
+        <span class="heart-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M12 21s-7.5-4.6-10-9.3C.4 8 2.1 4 6 4c2 0 3.6 1.1 4.5 2.6C11.4 5.1 13 4 15 4c3.9 0 5.6 4 4 7.7-2.5 4.7-10 9.3-10 9.3z"/>
+          </svg>
+        </span>
+        <div>
+          <strong>AVResolutions</strong>
+          <span class="muted">Monitor de frecuencia cardiaca</span>
+        </div>
       </div>
-      <h1>Frecuencia<br><em>Cardiaca</em></h1>
-      <p>Medicion por fotopletismografia</p>
+      <div class="top-auth" id="top-auth" aria-label="Acceso de usuario">
+        <a class="button secondary small" id="open-login-button" href="/login.html">Iniciar sesión</a>
+        <a class="button secondary small" id="open-register-button" href="/register.html">Registrarse</a>
+      </div>
     </header>
 
-    <section class="measurement-panel" aria-label="Medicion de frecuencia cardiaca">
-      <div class="step-label">Medicion</div>
+    <!-- Auth moved to separate pages: /login.html and /register.html -->
+    <!-- Solo la app de medición -->
+    <section class="measurement-panel app-screen" id="measurement-panel" aria-label="Medicion de frecuencia cardiaca">
+      <div class="measure-status-row">
+        <div>
+          <span class="eyebrow">Monitor clínico</span>
+          <h2>Frecuencia cardiaca</h2>
+        </div>
+        <div class="status-pill" id="flow-status">Listo</div>
+      </div>
+      <p class="camera-copy" id="camera-copy">Inicia la medición, cubre la cámara con el dedo y mantén una posición estable.</p>
 
       <div class="camera-zone">
-        <h2>Apoya tu dedo</h2>
-        <p class="camera-copy">
-          Cubre completamente la camara trasera con la yema de tu dedo indice.
-          Mantente quieto mientras se captura la senal.
-        </p>
-
-        <div class="camera-preview" id="camera-preview">
+        <div class="camera-preview" id="camera-preview" aria-label="Vista previa de camara">
           <video id="video" playsinline autoplay muted></video>
           <div class="camera-placeholder" id="placeholder">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
               <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/>
               <circle cx="12" cy="13" r="4"/>
             </svg>
-            <span>Camara</span>
+            <span>Cámara</span>
           </div>
         </div>
 
-        <canvas id="capture-canvas" width="100" height="100"></canvas>
+        <canvas id="capture-canvas" width="100" height="100" style="display:none"></canvas>
 
         <div class="instructions" id="instructions">
-          <strong>1.</strong> Presiona iniciar medicion<br>
-          <strong>2.</strong> Acepta el permiso de camara<br>
-          <strong>3.</strong> Mantente quieto; los primeros 5 s se estabiliza la senal
+          <article class="prep-card"><strong>1</strong><span>Permite cámara y activa el flash si se solicita.</span></article>
+          <article class="prep-card"><strong>2</strong><span>Cubre la lente y el flash completamente con la punta del dedo.</span></article>
+          <article class="prep-card"><strong>3</strong><span>Mantén el dedo quieto y aplica presión ligera. Espera unos segundos.</span></article>
         </div>
 
-        <div class="progress-zone" id="progress-zone">
-          <div class="progress-info">
-            <span id="progress-text">Capturando senal...</span>
-            <span id="peak-count">0/5</span>
-          </div>
-          <div class="progress-track">
-            <div class="progress-fill" id="progress-fill"></div>
+        <div class="finger-diagram" id="finger-diagram" aria-hidden="false">
+          <svg viewBox="0 0 220 220" width="220" height="220" role="img" aria-label="Diagrama de colocación del dedo">
+            <defs>
+              <linearGradient id="g" x1="0" x2="1">
+                <stop offset="0%" stop-color="#fff" stop-opacity="0.8"/>
+                <stop offset="100%" stop-color="#f2f4f7" stop-opacity="0.8"/>
+              </linearGradient>
+            </defs>
+            <rect x="0" y="0" width="220" height="220" rx="14" fill="#fff" stroke="#e6e9ef"/>
+            <!-- smartphone silhouette -->
+            <rect x="36" y="18" width="148" height="184" rx="18" fill="#0f1724" opacity="0.95"/>
+            <!-- camera / flash area -->
+            <circle cx="110" cy="46" r="8" fill="#111827" stroke="#cbd5e1"/>
+            <rect x="100" y="36" width="20" height="20" rx="10" fill="#111827" stroke="#cbd5e1"/>
+            <!-- finger representation -->
+            <path d="M130 86c8 0 30 18 22 44-8 27-36 38-56 40-20 2-36-6-44-22-8-16-6-40 18-56 24-16 52-6 60-6z" fill="#ffd6d6" stroke="#f1a1a1"/>
+            <circle cx="128" cy="78" r="18" fill="#ff9a9a" stroke="#ef6a6a"/>
+            <!-- arrow -->
+            <path d="M104 70 L120 56 L124 60" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <div class="diagram-copy">
+            <strong>Cómo colocar el dedo</strong>
+            <p>Cubre completamente la lente y el flash con la punta del dedo. No bloquees la cámara con la uña ni con piel muy seca.</p>
           </div>
         </div>
 
-        <canvas id="live-chart" width="400" height="120"></canvas>
+        <fieldset class="context-selector" id="context-selector">
+          <legend>¿Cómo te encuentras ahora mismo?</legend>
+          <label class="context-option">
+            <input type="radio" name="activity-context" value="reposo">
+            <span>En reposo</span>
+          </label>
+          <label class="context-option">
+            <input type="radio" name="activity-context" value="actividad_fisica_intensa">
+            <span>Actividad física</span>
+          </label>
+          <label class="context-option">
+            <input type="radio" name="activity-context" value="actividad_cotidiana">
+            <span>Actividad cotidiana</span>
+          </label>
+        </fieldset>
+        <small class="field-error" id="context-error"></small>
+        <small class="context-hint" id="reposo-hint" style="display:none">En reposo la medición dura un poco más (~40 s) para calcular tu variabilidad cardiaca (HRV) con mayor precisión.</small>
 
-        <div class="signal-dots" id="signal-dots" aria-hidden="true">
-          <span></span><span></span><span></span><span></span><span></span>
+        <div class="optional-inputs" id="optional-inputs">
+          <label class="optional-field">
+            <span>Nivel de estrés percibido (opcional)</span>
+            <select class="form-input" id="stress-input">
+              <option value="">Sin especificar</option>
+              <option value="1">1 - Muy relajado</option>
+              <option value="2">2 - Relajado</option>
+              <option value="3">3 - Normal</option>
+              <option value="4">4 - Estresado</option>
+              <option value="5">5 - Muy estresado</option>
+            </select>
+          </label>
+          <label class="optional-field">
+            <span>Horas de sueño anoche (opcional)</span>
+            <input class="form-input" type="number" id="sleep-input" min="0" max="24" step="0.5" placeholder="ej. 7.5">
+          </label>
+        </div>
+
+        <div class="start-button-zone" id="start-button-zone">
+          <button class="button primary" id="measure-button" type="button">Iniciar medición</button>
         </div>
 
         <div class="result" id="result">
           <p class="result-label">Frecuencia cardiaca</p>
           <p class="result-number" id="bpm-number">--</p>
           <p class="result-label">pulsaciones por minuto</p>
-          <span class="result-status" id="result-status">Calculando...</span>
+          <span class="result-status" id="result-status">Esperando</span>
           <div class="measurement-metrics" id="measurement-metrics">
-            <span>Estabilizacion: <strong id="warmup-time">--</strong></span>
-            <span>5 picos: <strong id="stable-time">--</strong></span>
+            <span>Estabilización <strong id="warmup-time">--</strong></span>
+            <span>10 tiempos <strong id="stable-time">--</strong></span>
           </div>
           <canvas id="pulse-chart" width="400" height="120"></canvas>
+          <div class="analysis-box" id="analysis-box" style="display:none">
+            <span class="analysis-badge" id="analysis-badge"></span>
+            <div class="analysis-stress" id="analysis-stress" style="display:none"></div>
+            <ul class="analysis-recommendations" id="analysis-recommendations"></ul>
+          </div>
         </div>
 
-        <div class="error-message" id="error-message"></div>
+        <div class="progress-zone" id="progress-zone">
+          <div class="progress-info"><span id="progress-text">Listo</span><span id="peak-count">0/10</span></div>
+          <div class="progress-track"><div class="progress-fill" id="progress-fill"></div></div>
+        </div>
 
-        <button class="button primary" id="measure-button" type="button">Iniciar medicion</button>
-        <button class="button danger" id="stop-button" type="button" hidden style="display:none;">Detener medicion</button>
-        <button class="button secondary" id="reset-button" type="button">Realizar otra medicion</button>
+        <canvas id="live-chart" width="400" height="120" style="display:none"></canvas>
+
+        <div class="signal-dots" id="signal-dots" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div>
+
+        <div class="error-message" id="error-message"></div>
+      </div>
+
+      <div class="action-stack">
+        <button class="button danger" id="stop-button" type="button" hidden style="display:none;">Detener medición</button>
+        <button class="button secondary" id="reset-button" type="button">Realizar otra medición</button>
       </div>
     </section>
 
-    <footer>AVResolutions &copy; 2026 - Medicion no invasiva</footer>
+    <section class="measurement-panel app-screen auth-hidden" id="doctor-pending-panel" aria-label="Pacientes pendientes de revisar">
+      <div class="measure-status-row">
+        <div>
+          <span class="eyebrow">Vista médica</span>
+          <h2>Perfiles pendientes</h2>
+        </div>
+        <div class="status-pill" id="doctor-pending-count">0 pendientes</div>
+      </div>
+      <p class="camera-copy">Revisa las solicitudes de pacientes antes de agregarlos a tu seguimiento.</p>
+      <div class="doctor-request-list" id="doctor-request-list">
+        <div class="empty-state">Cargando solicitudes...</div>
+      </div>
+    </section>
+
+    <!-- Removed duplicated hidden helper elements; visible auth panel added above -->
+
   </main>
 
-  <script src="/js/app.js?v=android-timing-1" defer></script>
+  <script src="/js/app.js" defer></script>
 </body>
 </html>

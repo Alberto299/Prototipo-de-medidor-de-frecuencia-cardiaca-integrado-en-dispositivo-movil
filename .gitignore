@@ -4,3 +4,14 @@ __pycache__/
 venv/
 *.pyc
 avresolutions-*-check.png
+.env
+
+# Archivos de trabajo del articulo/paper (no son parte del codigo)
+*.docx
+articulo_frecuencia_cardiaca_CoNMICyT_adaptado*.pdf
+~$*
+debug_*.md
+
+# Datos subidos por usuarios (fotos de perfil, etc.)
+public/uploads/*
+!public/uploads/.gitkeep

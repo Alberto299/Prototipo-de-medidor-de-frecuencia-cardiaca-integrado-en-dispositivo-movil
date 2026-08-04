@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Registrarse - AVResolutions</title>
+  <link rel="stylesheet" href="/css/styles.css">
+</head>
+<body>
+  <main class="auth-page">
+    <a href="/" style="display:inline-block;margin-bottom:12px;color:var(--muted);">← Volver</a>
+    <section class="auth-card" aria-label="Crear cuenta">
+      <h2 style="margin:0 0 8px;">Crear cuenta</h2>
+      <div id="auth-error" class="error-message" style="display:none;margin-bottom:8px;"></div>
+      <label style="display:block;margin-top:6px;">
+        <input id="register-name" class="form-input" type="text" placeholder="Nombre completo" autocomplete="name" />
+        <div class="field-error" id="register-name-error" style="display:none;color:#b54708;margin-top:6px;font-size:0.85rem;"></div>
+      </label>
+      <label style="display:block;margin-top:6px;">
+        <input id="register-email" class="form-input" type="email" placeholder="Correo electrónico" autocomplete="email" />
+        <div class="field-error" id="register-email-error" style="display:none;color:#b54708;margin-top:6px;font-size:0.85rem;"></div>
+      </label>
+      <fieldset class="role-selector" aria-label="Tipo de cuenta">
+        <legend>Tipo de cuenta</legend>
+        <label>
+          <input type="radio" name="register-role" value="paciente" checked>
+          <span>Paciente</span>
+        </label>
+        <label>
+          <input type="radio" name="register-role" value="medico">
+          <span>Médico</span>
+        </label>
+      </fieldset>
+      <label id="doctor-code-field" class="auth-hidden" style="display:block;margin-top:6px;">
+        <input id="register-code" class="form-input" type="text" placeholder="Código de médico" autocomplete="off" />
+        <div class="field-error" id="register-code-error" style="display:none;color:#b54708;margin-top:6px;font-size:0.85rem;"></div>
+      </label>
+      <label style="display:block;margin-top:6px;">
+        <input id="register-password" class="form-input" type="password" placeholder="Contraseña" autocomplete="new-password" />
+        <div class="field-error" id="register-password-error" style="display:none;color:#b54708;margin-top:6px;font-size:0.85rem;"></div>
+      </label>
+      <label style="display:block;margin-top:6px;">
+        <input id="register-password-confirm" class="form-input" type="password" placeholder="Confirmar contraseña" autocomplete="new-password" />
+        <div class="field-error" id="register-password-confirm-error" style="display:none;color:#b54708;margin-top:6px;font-size:0.85rem;"></div>
+      </label>
+      <ul style="margin:8px 0 0 16px;color:var(--muted);font-size:0.9rem;">
+        <li>Al menos 8 caracteres</li>
+        <li>Incluir letras y números</li>
+        <li>Evita contraseñas comunes</li>
+      </ul>
+      <div style="display:flex;gap:8px;margin-top:10px;">
+        <button id="register-submit" class="button primary">Registrarse</button>
+        <a href="/login.html" class="button secondary" style="display:inline-flex;align-items:center;justify-content:center;">Iniciar sesión</a>
+      </div>
+    </section>
+  </main>
+  <script src="/js/auth.js" defer></script>
+</body>
+</html>
